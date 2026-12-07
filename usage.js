@@ -100,3 +100,21 @@ export function dashboard(dataset, bounds, { from, to, service, q }) {
     quality: dataset.quality, services: overview, alerts, series,
   };
 }
+
+export function usageResponse(dataset, bounds, params) {
+  const from = params.get('from') ?? bounds.from;
+  const to = params.get('to') ?? bounds.to;
+  const service = params.get('service') ?? '';
+  const q = (params.get('q') ?? '').trim();
+  if (!Number.isFinite(dateValue(from)) || !Number.isFinite(dateValue(to)) ||
+      from < bounds.from || to > bounds.to || from > to) {
+    return { status: 400, body: { error: 'Choose an ordered date range within the available data.' } };
+  }
+  if (service && !serviceIds.has(service)) {
+    return { status: 400, body: { error: 'Unknown service.' } };
+  }
+  if (q.length > 80) {
+    return { status: 400, body: { error: 'Search is limited to 80 characters.' } };
+  }
+  return { status: 200, body: dashboard(dataset, bounds, { from, to, service, q }) };
+}

@@ -8,6 +8,10 @@ With Node.js 20 or newer, run `npm start` and open [the dashboard](http://127.0.
 
 Run `npm test` to check cleanup, weighted metrics, reporting gaps, alert eligibility, and the HTTP endpoints.
 
+## Deploy on Netlify
+
+Connect this GitHub repository to a Netlify project and deploy from the repository root. Leave the build command blank. [netlify.toml](netlify.toml) publishes the `public/` directory and deploys the function that serves `/api/usage`. If the project was created through Netlify Drop, use a Git-connected deploy or the Netlify CLI so the API function is deployed with the page.
+
 ## Morning review
 
 - Start with **Total requests**, **Failure rate**, and **Services to review**.

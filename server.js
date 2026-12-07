@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { cleanUsage, dashboard, dateValue, services } from './usage.js';
+import { cleanUsage, usageResponse } from './usage.js';
 
 const { bounds, rows } = JSON.parse(readFileSync(new URL('./data/usage.json', import.meta.url)));
 const dataset = cleanUsage(rows);
@@ -32,20 +32,8 @@ export function createApp() {
       return reply(response, 400, { error: 'Invalid request URL.' });
     }
     if (url.pathname === '/api/usage') {
-      const { searchParams } = url;
-      const from = searchParams.get('from') ?? bounds.from;
-      const to = searchParams.get('to') ?? bounds.to;
-      const service = searchParams.get('service') ?? '';
-      const q = (searchParams.get('q') ?? '').trim();
-      if (!Number.isFinite(dateValue(from)) || !Number.isFinite(dateValue(to)) ||
-          from < bounds.from || to > bounds.to || from > to) {
-        return reply(response, 400, { error: 'Choose an ordered date range within the available data.' });
-      }
-      if (service && !services.some(({ id }) => id === service)) {
-        return reply(response, 400, { error: 'Unknown service.' });
-      }
-      if (q.length > 80) return reply(response, 400, { error: 'Search is limited to 80 characters.' });
-      return reply(response, 200, dashboard(dataset, bounds, { from, to, service, q }));
+      const result = usageResponse(dataset, bounds, url.searchParams);
+      return reply(response, result.status, result.body);
     }
     const asset = assets.get(url.pathname);
     if (asset) return reply(response, 200, asset.body, asset.type);
