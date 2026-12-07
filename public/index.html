@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19172c">
+  <title>Morning Signal · Service operations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Morning Signal</div>
+      <div class="dataset"><span></span> Demo dataset</div>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="heading">
+      <div>
+        <h1 id="heading">Service overview</h1>
+        <p>Track usage and spot rising failure rates across your services.</p>
+      </div>
+      <span class="coverage" id="coverage" hidden></span>
+    </section>
+    <form id="filters" class="filters" aria-label="Dashboard filters">
+      <label class="service-field">Service <select id="service" name="service"><option value="">All services</option></select></label>
+      <div class="dates">
+        <label>From <input required type="date" id="from" name="from"></label>
+        <label>To <input required type="date" id="to" name="to"></label>
+      </div>
+      <label class="search-field">Search services <input type="search" id="search" name="q" maxlength="80" placeholder="Name or team"></label>
+      <div class="filter-actions">
+        <button class="primary" type="submit">Apply filters</button>
+        <button class="reset" id="reset" type="button">Reset</button>
+      </div>
+    </form>
+    <div id="status" class="notice" role="status">Loading service usage…</div>
+    <div id="dashboard" hidden>
+      <section class="metrics" aria-label="Key metrics">
+        <article class="card metric"><div class="metric-head"><h2>Total requests</h2><span class="metric-icon volume" aria-hidden="true">↗</span></div><strong id="requests">—</strong><p id="requests-detail"></p></article>
+        <article class="card metric"><div class="metric-head"><h2>Failure rate</h2><span class="metric-icon rate" aria-hidden="true">%</span></div><strong id="failure-rate">—</strong><p id="failures-detail"></p></article>
+        <article class="card metric"><div class="metric-head"><h2>Services to review</h2><span class="metric-icon review" aria-hidden="true">!</span></div><strong id="review-count">—</strong><p id="review-detail"></p></article>
+      </section>
+      <div class="analysis-grid">
+        <section class="card trend" aria-labelledby="trend-heading">
+          <div class="panel-head">
+            <div><h2 id="trend-heading">Daily trend</h2><p id="range-label"></p></div>
+            <div class="switch" role="group" aria-label="Trend metric">
+              <button type="button" data-metric="rate" aria-pressed="true">Failure rate</button>
+              <button type="button" data-metric="requests" aria-pressed="false">Requests</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart" tabindex="0" role="img" aria-label="Daily trend. Use left and right arrow keys to inspect dates."></canvas>
+            <div id="tooltip" class="tooltip" role="status" hidden></div>
+          </div>
+          <div class="legend"><span class="line-key"></span><span id="legend-label">Weighted failure rate</span><span class="partial-key"></span> Partial reporting</div>
+        </section>
+        <section class="card attention" aria-labelledby="attention-heading">
+          <div class="panel-head"><div><h2 id="attention-heading">Needs attention</h2><p>Latest 7 days vs. previous 7 days</p></div></div>
+          <ul id="alerts" class="alerts"></ul>
+          <p id="alert-empty" class="empty-alert" hidden></p>
+          <p class="rule">Flags increases of at least 0.75 percentage points, with 5 reporting days and 1,000 requests in each week.</p>
+        </section>
+      </div>
+      <section class="card breakdown" aria-labelledby="breakdown-heading">
+        <div class="panel-head"><div><h2 id="breakdown-heading">Service breakdown</h2><p id="service-count"></p></div></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Service breakdown table">
+          <table>
+            <thead><tr><th scope="col">Service</th><th scope="col" class="numeric">Requests</th><th scope="col" class="numeric">Failures</th><th scope="col" class="numeric">Failure rate</th><th scope="col" class="numeric">7-day change</th><th scope="col" class="numeric">Reporting days</th></tr></thead>
+            <tbody id="service-rows"></tbody>
+          </table>
+        </div>
+        <p id="table-empty" class="empty-table" hidden>No services match these filters.</p>
+      </section>
+      <details class="data-notes"><summary>Data quality and metric definitions</summary><p id="quality"></p><p>Rates divide total failures by total requests. Days without a valid row are excluded from totals and marked as missing or partial in the trend. A recorded zero-volume day counts toward coverage and has an undefined failure rate.</p></details>
+    </div>
+  </main>
+</body>
+</html>
